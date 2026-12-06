@@ -4,32 +4,42 @@ extern fn arca_canvas_create(width: i32, height: i32) -> i64
 extern fn arca_canvas_clear(handle: i64, argb: i32)
 extern fn arca_canvas_set_scissor(handle: i64, x: i32, y: i32, w: i32, h: i32)
 extern fn arca_canvas_fill_rect(handle: i64, x: i32, y: i32, w: i32, h: i32, argb: i32)
+extern fn arca_canvas_draw_text(handle: i64, x: i32, y: i32, text: string, argb: i32) -> i64
+extern fn arca_canvas_get_pixel(handle: i64, x: i32, y: i32) -> i32
 extern fn arca_canvas_destroy(handle: i64)
 
-struct Canvas2D {
+export struct Canvas2D {
     handle: i64
     width: i32
     height: i32
 }
 
 extend Canvas2D {
-    fn new(width: i32, height: i32) -> Canvas2D {
+    export fn new(width: i32, height: i32) -> Canvas2D {
         Canvas2D { handle: arca_canvas_create(width, height), width: width, height: height }
     }
 
-    fn clear(self, argb: i32) {
-        arca_canvas_clear(self.handle, argb);
+    export fn clear(self, argb: i32) {
+        arca_canvas_clear(self.handle, argb)
     }
 
-    fn scissor(self, x: i32, y: i32, w: i32, h: i32) {
-        arca_canvas_set_scissor(self.handle, x, y, w, h);
+    export fn scissor(self, x: i32, y: i32, w: i32, h: i32) {
+        arca_canvas_set_scissor(self.handle, x, y, w, h)
     }
 
-    fn fill_rect(self, x: i32, y: i32, w: i32, h: i32, argb: i32) {
-        arca_canvas_fill_rect(self.handle, x, y, w, h, argb);
+    export fn fill_rect(self, x: i32, y: i32, w: i32, h: i32, argb: i32) {
+        arca_canvas_fill_rect(self.handle, x, y, w, h, argb)
     }
 
-    fn destroy(self) {
-        arca_canvas_destroy(self.handle);
+    export fn draw_text(self, x: i32, y: i32, text: string, argb: i32) -> i64 {
+        arca_canvas_draw_text(self.handle, x, y, text, argb)
+    }
+
+    export fn pixel(self, x: i32, y: i32) -> i32 {
+        arca_canvas_get_pixel(self.handle, x, y)
+    }
+
+    export fn destroy(self) {
+        arca_canvas_destroy(self.handle)
     }
 }

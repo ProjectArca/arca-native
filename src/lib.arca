@@ -1,16 +1,68 @@
 // arca-native: Native GUI & SIMD Compute Entrypoint (0.2026.12)
 
 extern fn arca_native_window_open(title: string, width: i32, height: i32) -> i64
-extern fn arca_simd_dot_f32(a: i64, b: i64, len: i64) -> f64
-extern fn arca_simd_cosine_f32(a: i64, b: i64, len: i64) -> f64
+extern fn arca_vec_f32_alloc(dims: i32) -> i64
+extern fn arca_vec_f32_set(ptr: i64, idx: i32, val: f64)
+extern fn arca_vec_f32_get(ptr: i64, idx: i32) -> f64
+extern fn arca_vec_f32_free(ptr: i64)
+extern fn arca_vec_f32_parse_csv(ptr: i64, dims: i32, csv: string) -> i32
+extern fn arca_vec_dot(a: i64, b: i64, dims: i32) -> f64
+extern fn arca_vec_cosine(a: i64, b: i64, dims: i32) -> f64
 
-struct NativeWindow {
+export struct NativeWindow {
     handle: i64
     title: string
 }
 
 extend NativeWindow {
-    fn open(title: string, width: i32, height: i32) -> NativeWindow {
+    export fn open(title: string, width: i32, height: i32) -> NativeWindow {
         NativeWindow { handle: arca_native_window_open(title, width, height), title: title }
     }
+}
+
+export struct VectorBuffer {
+    ptr: i64
+    dims: i32
+}
+
+extend VectorBuffer {
+    export fn alloc(dims: i32) -> VectorBuffer {
+        VectorBuffer { ptr: arca_vec_f32_alloc(dims), dims: dims }
+    }
+
+    export fn parse_csv(self, csv: string) -> i32 {
+        arca_vec_f32_parse_csv(self.ptr, self.dims, csv)
+    }
+
+    export fn set(self, idx: i32, val: f64) {
+        arca_vec_f32_set(self.ptr, idx, val)
+    }
+
+    export fn get(self, idx: i32) -> f64 {
+        arca_vec_f32_get(self.ptr, idx)
+    }
+
+    export fn dot(self, other: VectorBuffer) -> f64 {
+        arca_vec_dot(self.ptr, other.ptr, self.dims)
+    }
+
+    export fn cosine(self, other: VectorBuffer) -> f64 {
+        arca_vec_cosine(self.ptr, other.ptr, self.dims)
+    }
+
+    export fn free(self) {
+        arca_vec_f32_free(self.ptr)
+    }
+}
+
+export fn simd_dot_ptr(a: i64, b: i64, dims: i32) -> f64 {
+    arca_vec_dot(a, b, dims)
+}
+
+export fn simd_cosine_ptr(a: i64, b: i64, dims: i32) -> f64 {
+    arca_vec_cosine(a, b, dims)
+}
+
+export fn simd_parse_csv_ptr(ptr: i64, dims: i32, csv: string) -> i32 {
+    arca_vec_f32_parse_csv(ptr, dims, csv)
 }

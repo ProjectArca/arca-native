@@ -7,6 +7,10 @@ edition = "2026"
 [dependencies]
 
 [c_sources]
-files = ["csrc/simd_mem.c", "csrc/render_2d.c", "csrc/window_native.m"]
+files = ["csrc/simd_mem.c", "csrc/render_2d.c"]
+files_macos = ["csrc/window_native.m"]
 include_dirs = ["csrc"]
-flags = ["-O3", "-fno-strict-aliasing", "-fwrapv", "-framework", "Cocoa", "-framework", "CoreGraphics", "-fobjc-arc"]
+flags = ["-O3", "-fno-strict-aliasing", "-fwrapv"]
+flags_macos = ["-framework", "Cocoa", "-framework", "CoreGraphics", "-fobjc-arc"]
+flags_linux = ["-lm"]
+flags_windows = ["-luser32"]

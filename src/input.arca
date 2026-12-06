@@ -2,26 +2,41 @@
 
 extern fn arca_native_push_event(kind: i32, code: i32, x: i32, y: i32) -> i32
 extern fn arca_native_poll_event_kind() -> i32
+extern fn arca_native_last_event_code() -> i32
+extern fn arca_native_last_event_x() -> i32
+extern fn arca_native_last_event_y() -> i32
 extern fn arca_native_watch_path(path: string) -> i32
 
-struct InputLoop {
+export struct InputLoop {
     target_fps: i32
 }
 
 extend InputLoop {
-    fn new(target_fps: i32) -> InputLoop {
+    export fn new(target_fps: i32) -> InputLoop {
         InputLoop { target_fps: target_fps }
     }
 
-    fn push(self, kind: i32, code: i32, x: i32, y: i32) -> i32 {
+    export fn push(self, kind: i32, code: i32, x: i32, y: i32) -> i32 {
         arca_native_push_event(kind, code, x, y)
     }
 
-    fn poll(self) -> i32 {
+    export fn poll(self) -> i32 {
         arca_native_poll_event_kind()
     }
 
-    fn watch(self, path: string) -> i32 {
+    export fn last_code(self) -> i32 {
+        arca_native_last_event_code()
+    }
+
+    export fn last_x(self) -> i32 {
+        arca_native_last_event_x()
+    }
+
+    export fn last_y(self) -> i32 {
+        arca_native_last_event_y()
+    }
+
+    export fn watch(self, path: string) -> i32 {
         arca_native_watch_path(path)
     }
 }

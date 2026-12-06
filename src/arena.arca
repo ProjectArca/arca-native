@@ -7,33 +7,33 @@ extern fn arca_frame_arena_peak(handle: i64) -> i64
 extern fn arca_frame_arena_reset(handle: i64)
 extern fn arca_frame_arena_free(handle: i64)
 
-struct FrameArena {
+export struct FrameArena {
     handle: i64
     capacity_bytes: i64
 }
 
 extend FrameArena {
-    fn new(capacity_bytes: i64) -> FrameArena {
+    export fn new(capacity_bytes: i64) -> FrameArena {
         FrameArena { handle: arca_frame_arena_init(capacity_bytes), capacity_bytes: capacity_bytes }
     }
 
-    fn alloc_simd(self, size: i64) -> i64 {
+    export fn alloc_simd(self, size: i64) -> i64 {
         arca_frame_arena_alloc(self.handle, size)
     }
 
-    fn used_bytes(self) -> i64 {
+    export fn used_bytes(self) -> i64 {
         arca_frame_arena_used(self.handle)
     }
 
-    fn peak_bytes(self) -> i64 {
+    export fn peak_bytes(self) -> i64 {
         arca_frame_arena_peak(self.handle)
     }
 
-    fn reset(self) {
-        arca_frame_arena_reset(self.handle);
+    export fn reset(self) {
+        arca_frame_arena_reset(self.handle)
     }
 
-    fn destroy(self) {
-        arca_frame_arena_free(self.handle);
+    export fn destroy(self) {
+        arca_frame_arena_free(self.handle)
     }
 }

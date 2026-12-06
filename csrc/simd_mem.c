@@ -107,3 +107,53 @@ int32_t arca_native_watch_path(const char* path) {
     return -1;
 #endif
 }
+
+int64_t arca_vec_f32_alloc(int32_t dims) {
+    if (dims <= 0) return 0;
+    size_t bytes = (size_t)dims * sizeof(float);
+    size_t aligned = (bytes + 63) & ~(size_t)63;
+    float* p = (float*)aligned_alloc(64, aligned);
+    if (p) memset(p, 0, aligned);
+    return (int64_t)(intptr_t)p;
+}
+
+void arca_vec_f32_set(int64_t ptr, int32_t idx, double val) {
+    float* p = (float*)(intptr_t)ptr;
+    if (p && idx >= 0) p[idx] = (float)val;
+}
+
+double arca_vec_f32_get(int64_t ptr, int32_t idx) {
+    const float* p = (const float*)(intptr_t)ptr;
+    return (p && idx >= 0) ? (double)p[idx] : 0.0;
+}
+
+void arca_vec_f32_free(int64_t ptr) {
+    free((void*)(intptr_t)ptr);
+}
+
+int32_t arca_vec_f32_parse_csv(int64_t ptr, int32_t dims, const char* csv) {
+    float* p = (float*)(intptr_t)ptr;
+    if (!p || dims <= 0 || !csv) return 0;
+    const char* cur = csv;
+    int32_t count = 0;
+    while (*cur && count < dims) {
+        while (*cur == ' ' || *cur == '[' || *cur == ',') cur++;
+        if (!*cur || *cur == ']') break;
+        char* end = NULL;
+        float v = strtof(cur, &end);
+        if (end == cur) break;
+        p[count++] = v;
+        cur = end;
+    }
+    return count;
+}
+
+double arca_vec_dot(int64_t a, int64_t b, int32_t dims) {
+    if (!a || !b || dims <= 0) return 0.0;
+    return arca_simd_dot_f32((const float*)(intptr_t)a, (const float*)(intptr_t)b, (size_t)dims);
+}
+
+double arca_vec_cosine(int64_t a, int64_t b, int32_t dims) {
+    if (!a || !b || dims <= 0) return 0.0;
+    return arca_simd_cosine_f32((const float*)(intptr_t)a, (const float*)(intptr_t)b, (size_t)dims);
+}
