@@ -1,0 +1,35 @@
+// arca-native: 2D Software/Native Canvas Draw API (60-120 FPS)
+
+extern fn arca_canvas_create(width: i32, height: i32) -> i64
+extern fn arca_canvas_clear(handle: i64, argb: i32)
+extern fn arca_canvas_set_scissor(handle: i64, x: i32, y: i32, w: i32, h: i32)
+extern fn arca_canvas_fill_rect(handle: i64, x: i32, y: i32, w: i32, h: i32, argb: i32)
+extern fn arca_canvas_destroy(handle: i64)
+
+struct Canvas2D {
+    handle: i64
+    width: i32
+    height: i32
+}
+
+extend Canvas2D {
+    fn new(width: i32, height: i32) -> Canvas2D {
+        Canvas2D { handle: arca_canvas_create(width, height), width: width, height: height }
+    }
+
+    fn clear(self, argb: i32) {
+        arca_canvas_clear(self.handle, argb);
+    }
+
+    fn scissor(self, x: i32, y: i32, w: i32, h: i32) {
+        arca_canvas_set_scissor(self.handle, x, y, w, h);
+    }
+
+    fn fill_rect(self, x: i32, y: i32, w: i32, h: i32, argb: i32) {
+        arca_canvas_fill_rect(self.handle, x, y, w, h, argb);
+    }
+
+    fn destroy(self) {
+        arca_canvas_destroy(self.handle);
+    }
+}

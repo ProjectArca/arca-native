@@ -1,0 +1,39 @@
+// arca-native: Per-Frame Arena (O(1) reset at 60-120 FPS)
+
+extern fn arca_frame_arena_init(bytes: i64) -> i64
+extern fn arca_frame_arena_alloc(handle: i64, size: i64) -> i64
+extern fn arca_frame_arena_used(handle: i64) -> i64
+extern fn arca_frame_arena_peak(handle: i64) -> i64
+extern fn arca_frame_arena_reset(handle: i64)
+extern fn arca_frame_arena_free(handle: i64)
+
+struct FrameArena {
+    handle: i64
+    capacity_bytes: i64
+}
+
+extend FrameArena {
+    fn new(capacity_bytes: i64) -> FrameArena {
+        FrameArena { handle: arca_frame_arena_init(capacity_bytes), capacity_bytes: capacity_bytes }
+    }
+
+    fn alloc_simd(self, size: i64) -> i64 {
+        arca_frame_arena_alloc(self.handle, size)
+    }
+
+    fn used_bytes(self) -> i64 {
+        arca_frame_arena_used(self.handle)
+    }
+
+    fn peak_bytes(self) -> i64 {
+        arca_frame_arena_peak(self.handle)
+    }
+
+    fn reset(self) {
+        arca_frame_arena_reset(self.handle);
+    }
+
+    fn destroy(self) {
+        arca_frame_arena_free(self.handle);
+    }
+}
