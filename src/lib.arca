@@ -1,10 +1,18 @@
-// arca-native: Native GUI & High-Performance Compute (0.2026.12)
-// Per-Frame Arena (60-120 FPS zero-stutter) + 16-byte SIMD-aligned scratch + Event Loop
+// arca-native: Native GUI (60-120 FPS) & High-Performance Compute (0.2026.12)
+// Per-Frame Arena + ARM NEON/SIMD Vector Math + Event Ring Buffer + OS File Watcher (kqueue/inotify)
 
 extern fn arca_frame_arena_init(bytes: i64) -> i64
 extern fn arca_frame_arena_alloc(handle: i64, size: i64) -> i64
+extern fn arca_frame_arena_used(handle: i64) -> i64
+extern fn arca_frame_arena_peak(handle: i64) -> i64
 extern fn arca_frame_arena_reset(handle: i64)
 extern fn arca_frame_arena_free(handle: i64)
+extern fn arca_simd_dot_f32(a: i64, b: i64, len: i64) -> f64
+extern fn arca_simd_l2_sq_f32(a: i64, b: i64, len: i64) -> f64
+extern fn arca_simd_cosine_f32(a: i64, b: i64, len: i64) -> f64
+extern fn arca_native_push_event(kind: i32, code: i32, x: i32, y: i32) -> i32
+extern fn arca_native_poll_event_kind() -> i32
+extern fn arca_native_watch_path(path: string) -> i32
 
 struct FrameArena {
     handle: i64
@@ -23,11 +31,58 @@ extend FrameArena {
         arca_frame_arena_alloc(self.handle, size)
     }
 
+    fn used_bytes(self) -> i64 {
+        arca_frame_arena_used(self.handle)
+    }
+
+    fn peak_bytes(self) -> i64 {
+        arca_frame_arena_peak(self.handle)
+    }
+
     fn end_frame(self) {
         arca_frame_arena_reset(self.handle);
     }
 
     fn destroy(self) {
         arca_frame_arena_free(self.handle);
+    }
+}
+
+struct SimdVector {}
+
+extend SimdVector {
+    fn dot(a_ptr: i64, b_ptr: i64, len: i64) -> f64 {
+        arca_simd_dot_f32(a_ptr, b_ptr, len)
+    }
+
+    fn l2_sq(a_ptr: i64, b_ptr: i64, len: i64) -> f64 {
+        arca_simd_l2_sq_f32(a_ptr, b_ptr, len)
+    }
+
+    fn cosine_similarity(a_ptr: i64, b_ptr: i64, len: i64) -> f64 {
+        arca_simd_cosine_f32(a_ptr, b_ptr, len)
+    }
+}
+
+struct EventLoop {
+    target_fps: i32
+    watch_fd: i32
+}
+
+extend EventLoop {
+    fn new(target_fps: i32) -> EventLoop {
+        EventLoop { target_fps: target_fps, watch_fd: -1 }
+    }
+
+    fn push_event(self, kind: i32, code: i32, x: i32, y: i32) -> i32 {
+        arca_native_push_event(kind, code, x, y)
+    }
+
+    fn poll_event(self) -> i32 {
+        arca_native_poll_event_kind()
+    }
+
+    fn watch_file(self, path: string) -> i32 {
+        arca_native_watch_path(path)
     }
 }
